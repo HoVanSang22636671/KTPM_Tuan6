@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mssql_partition_demo
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=YourStrongP@ssw0rd! # Mật khẩu chuẩn của SQL Server
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./db:/scripts # Mount thư mục db vào container để dễ truy cập
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:

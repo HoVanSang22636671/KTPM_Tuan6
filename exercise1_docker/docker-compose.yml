@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Dịch vụ Cơ sở dữ liệu Postgres
+  db:
+    image: postgres:15-alpine
+    container_name: demo_postgres
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: mydb
+    volumes:
+      # 1. Mount file init.sql vào thư mục đặc biệt của DB 
+      # Postgres Docker Image sẽ tự động chạy file này lúc tạo container lần đầu (Seed data)
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # 2. Mount Volume giữ liệu 'pgdata' để Data không bị mất đi mỗi khi ta xóa/tắt container
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  # Dịch vụ Node.js Ứng dụng
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: demo_app
+    environment:
+      # Cung cấp cấu hình Database cho App kết nối
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: mydb
+      POSTGRES_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  # Cấu hình một Docker Volume tên là pgdata cho máy host (có khả năng lưu giữ liệu lâu dài)
+  pgdata:
